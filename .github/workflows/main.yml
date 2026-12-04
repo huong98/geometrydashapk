@@ -32,7 +32,7 @@ jobs:
             echo "Deploying public pages from $REPOSITORY_URL to $(pwd)"
             git fetch "$REPOSITORY_URL" main
             ARCHIVE="/tmp/geometrydashapk-public-site.tar"
-            git archive --format=tar FETCH_HEAD .htaccess favicon.svg index.html Android.html Window.html IOS.html blog.html about.html contact.html privacy-policy.html disclaimer.html terms-and-conditions.html sitemap.php site.css site.js > "$ARCHIVE"
+            git archive --format=tar FETCH_HEAD .htaccess favicon.svg index.html Android.html Window.html IOS.html blog.html about.html contact.html privacy-policy.html disclaimer.html terms-and-conditions.html 404.html sitemap.php site.css site.js > "$ARCHIVE"
             tar -xf "$ARCHIVE" -C "$DEPLOY_DIR"
             rm -f "$ARCHIVE"
             test -f index.html
