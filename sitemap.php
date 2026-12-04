@@ -4,23 +4,6 @@ declare(strict_types=1);
 $baseUrl = 'https://geometrydashapk.games';
 $root = __DIR__;
 
-$languagePrefixes = [
-    'vn',
-    'jp',
-    'kr',
-    'cn',
-    'tw',
-    'es',
-    'fr',
-    'de',
-    'it',
-    'pt',
-    'id',
-    'th',
-    'tr',
-    'sa',
-];
-
 $pages = [
     ['path' => '/', 'file' => 'index.html', 'priority' => '1.00'],
     ['path' => '/Android', 'file' => 'Android.html', 'priority' => '0.80'],
@@ -59,15 +42,6 @@ function xmlEscape(string $value): string
     return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
 }
 
-function localizedPath(string $prefix, string $path): string
-{
-    if ($path === '/') {
-        return '/' . $prefix;
-    }
-
-    return '/' . $prefix . $path;
-}
-
 $urls = [];
 foreach ($pages as $page) {
     $lastmod = fileLastModified($root, $page['file']);
@@ -77,13 +51,6 @@ foreach ($pages as $page) {
         'priority' => $page['priority'],
     ];
 
-    foreach ($languagePrefixes as $prefix) {
-        $urls[] = [
-            'loc' => $baseUrl . localizedPath($prefix, $page['path']),
-            'lastmod' => $lastmod,
-            'priority' => $page['priority'],
-        ];
-    }
 }
 
 header('Content-Type: application/xml; charset=UTF-8');
