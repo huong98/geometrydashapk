@@ -32,6 +32,7 @@ $pages = [
     ['path' => '/privacy-policy', 'file' => 'privacy-policy.html', 'priority' => '0.60'],
     ['path' => '/disclaimer', 'file' => 'disclaimer.html', 'priority' => '0.60'],
     ['path' => '/terms-and-conditions', 'file' => 'terms-and-conditions.html', 'priority' => '0.60'],
+    ['path' => '/disclaimer', 'file' => 'disclaimer.html', 'priority' => '0.60'],
 ];
 
 $blogDir = $root . DIRECTORY_SEPARATOR . 'Blog';

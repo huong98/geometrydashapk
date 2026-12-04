@@ -872,7 +872,7 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'delete_page') {
         $filename = basename((string) ($_POST['filename'] ?? ''));
-        $protected = ['index.html', 'blog.html', 'admin.html', '404.html'];
+        $protected = ['index.html', 'blog.html', 'admin.html', '404.html', 'Android.html', 'Window.html', 'IOS.html', 'about.html', 'contact.html', 'privacy-policy.html', 'disclaimer.html', 'terms-and-conditions.html'];
         $path = safe_root_html_path($filename);
         if (in_array($filename, $protected, true)) {
             $error = 'Khong the xoa trang he thong: ' . $filename;
