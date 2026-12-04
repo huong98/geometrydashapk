@@ -21,20 +21,24 @@ jobs:
           script: |
             set -eu
 
-            DEPLOY_DIR="$HOME/geometrydashapk.games"
-            if [ ! -d "$DEPLOY_DIR/.git" ]; then
-              echo "Deployment checkout not found at $DEPLOY_DIR"
-              echo "Home directory: $HOME"
-              find "$HOME" -maxdepth 3 -type d -name .git -print
+            DEPLOY_DIR=""
+            for GIT_DIR in $(find "$HOME" -maxdepth 5 -type d -name .git -print); do
+              CANDIDATE="${GIT_DIR%/.git}"
+              CANDIDATE_REMOTE="$(git -C "$CANDIDATE" remote get-url origin 2>/dev/null || true)"
+              case "$CANDIDATE_REMOTE" in
+                *github.com[:/]huong98/geometrydashapk*)
+                  DEPLOY_DIR="$CANDIDATE"
+                  REPOSITORY_URL="$CANDIDATE_REMOTE"
+                  break
+                  ;;
+              esac
+            done
+            if [ -z "$DEPLOY_DIR" ]; then
+              echo "Could not find the geometrydashapk Git checkout under $HOME"
+              find "$HOME" -maxdepth 5 -type d -name .git -print
               exit 1
             fi
             cd "$DEPLOY_DIR"
-
-            REPOSITORY_URL="$(git remote get-url origin)"
-            case "$REPOSITORY_URL" in
-              *github.com/huong98/geometrydashapk*) ;;
-              *) echo "Unexpected Git remote in $DEPLOY_DIR: $REPOSITORY_URL"; exit 1 ;;
-            esac
             echo "Deploying $REPOSITORY_URL to $(pwd)"
 
             PRESERVE_DIR="/tmp/geometrydashapk-admin-content"
