@@ -19,7 +19,23 @@ jobs:
           password: ${{ secrets.PASSWORD }}
 
           script: |
-            cd /home/noithatgoo/geometrydashapk.games
+            set -eu
+
+            DEPLOY_DIR="$HOME/geometrydashapk.games"
+            if [ ! -d "$DEPLOY_DIR/.git" ]; then
+              echo "Deployment checkout not found at $DEPLOY_DIR"
+              echo "Home directory: $HOME"
+              find "$HOME" -maxdepth 3 -type d -name .git -print
+              exit 1
+            fi
+            cd "$DEPLOY_DIR"
+
+            REPOSITORY_URL="$(git remote get-url origin)"
+            case "$REPOSITORY_URL" in
+              *github.com/huong98/geometrydashapk*) ;;
+              *) echo "Unexpected Git remote in $DEPLOY_DIR: $REPOSITORY_URL"; exit 1 ;;
+            esac
+            echo "Deploying $REPOSITORY_URL to $(pwd)"
 
             PRESERVE_DIR="/tmp/geometrydashapk-admin-content"
             rm -rf "$PRESERVE_DIR"
@@ -41,11 +57,10 @@ jobs:
               find Blog -maxdepth 1 -type f -name '*.html' -exec cp {} "$PRESERVE_DIR/Blog/" \;
             fi
 
-            git fetch --all
+            git fetch origin main
             git reset --hard origin/main
             git clean -fd
-
-            git pull origin main
+            echo "Checked out $(git rev-parse --short HEAD)"
 
             if [ -d "$PRESERVE_DIR/root" ]; then
               cp "$PRESERVE_DIR/root/"*.html . 2>/dev/null || true
