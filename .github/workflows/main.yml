@@ -28,7 +28,7 @@ jobs:
             if ls *.html >/dev/null 2>&1; then
               for file in *.html; do
                 case "$file" in
-                  admin.html|404.html)
+                  admin.html|404.html|index.html|Android.html|Window.html|IOS.html|blog.html|about.html|contact.html|privacy-policy.html|disclaimer.html|terms-and-conditions.html)
                     ;;
                   *)
                     cp "$file" "$PRESERVE_DIR/root/"

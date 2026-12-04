@@ -30,7 +30,6 @@ $pages = [
     ['path' => '/about', 'file' => 'about.html', 'priority' => '0.70'],
     ['path' => '/contact', 'file' => 'contact.html', 'priority' => '0.70'],
     ['path' => '/privacy-policy', 'file' => 'privacy-policy.html', 'priority' => '0.60'],
-    ['path' => '/disclaimer', 'file' => 'disclaimer.html', 'priority' => '0.60'],
     ['path' => '/terms-and-conditions', 'file' => 'terms-and-conditions.html', 'priority' => '0.60'],
     ['path' => '/disclaimer', 'file' => 'disclaimer.html', 'priority' => '0.60'],
 ];
