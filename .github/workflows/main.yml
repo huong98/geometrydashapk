@@ -21,56 +21,21 @@ jobs:
           script: |
             set -eu
 
-            DEPLOY_DIR=""
-            for GIT_DIR in $(find "$HOME" -maxdepth 5 -type d -name .git -print); do
-              CANDIDATE="${GIT_DIR%/.git}"
-              CANDIDATE_REMOTE="$(git -C "$CANDIDATE" remote get-url origin 2>/dev/null || true)"
-              case "$CANDIDATE_REMOTE" in
-                *github.com[:/]huong98/geometrydashapk*)
-                  DEPLOY_DIR="$CANDIDATE"
-                  REPOSITORY_URL="$CANDIDATE_REMOTE"
-                  break
-                  ;;
-              esac
-            done
-            if [ -z "$DEPLOY_DIR" ]; then
-              echo "Could not find the geometrydashapk Git checkout under $HOME"
+            DEPLOY_DIR="$HOME/geometrydashapk.games"
+            if [ ! -d "$DEPLOY_DIR/.git" ]; then
+              echo "Expected hosting checkout was not found: $DEPLOY_DIR"
               find "$HOME" -maxdepth 5 -type d -name .git -print
               exit 1
             fi
             cd "$DEPLOY_DIR"
-            echo "Deploying $REPOSITORY_URL to $(pwd)"
-
-            PRESERVE_DIR="/tmp/geometrydashapk-admin-content"
-            rm -rf "$PRESERVE_DIR"
-            mkdir -p "$PRESERVE_DIR/root" "$PRESERVE_DIR/Blog"
-
-            if ls *.html >/dev/null 2>&1; then
-              for file in *.html; do
-                case "$file" in
-                  admin.html|404.html|index.html|Android.html|Window.html|IOS.html|blog.html|about.html|contact.html|privacy-policy.html|disclaimer.html|terms-and-conditions.html)
-                    ;;
-                  *)
-                    cp "$file" "$PRESERVE_DIR/root/"
-                    ;;
-                esac
-              done
-            fi
-
-            if [ -d Blog ]; then
-              find Blog -maxdepth 1 -type f -name '*.html' -exec cp {} "$PRESERVE_DIR/Blog/" \;
-            fi
-
-            git fetch origin main
-            git reset --hard origin/main
-            git clean -fd
-            echo "Checked out $(git rev-parse --short HEAD)"
-
-            if [ -d "$PRESERVE_DIR/root" ]; then
-              cp "$PRESERVE_DIR/root/"*.html . 2>/dev/null || true
-            fi
-
-            if [ -d "$PRESERVE_DIR/Blog" ]; then
-              mkdir -p Blog
-              cp "$PRESERVE_DIR/Blog/"*.html Blog/ 2>/dev/null || true
-            fi
+            REPOSITORY_URL="https://github.com/huong98/geometrydashapk.git"
+            echo "Deploying public pages from $REPOSITORY_URL to $(pwd)"
+            git fetch "$REPOSITORY_URL" main
+            ARCHIVE="/tmp/geometrydashapk-public-site.tar"
+            git archive --format=tar FETCH_HEAD .htaccess index.html Android.html Window.html IOS.html blog.html about.html contact.html privacy-policy.html disclaimer.html terms-and-conditions.html sitemap.php site.css site.js > "$ARCHIVE"
+            tar -xf "$ARCHIVE" -C "$DEPLOY_DIR"
+            rm -f "$ARCHIVE"
+            test -f index.html
+            test -f site.css
+            test -f site.js
+            echo "Deployed public site files successfully"
